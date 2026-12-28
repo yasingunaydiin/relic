@@ -1,0 +1,9 @@
+*.app
+*.zip
+.DS_Store
+*.gb
+*.gbc
+*.gba
+*.sav
+*.titlesdb
+*.lng
