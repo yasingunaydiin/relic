@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RELIC</title>
+<link rel="icon" type="image/png" href="icon.png?key=RELIC_KEY">
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#fff, #1f1f1f); --side: light-dark(#f7f7f8, #262626); --line: light-dark(#ddd, #3c3c3c); --soft: light-dark(#666, #a5a5a5); --text: light-dark(#1b1b1b, #f2f2f2); --blue: light-dark(#005fb8, #60cdff); --on-blue: light-dark(#fff, #003049); --field: light-dark(#fff, #2d2d2d); --button: light-dark(#fbfbfb, #333) }
+* { box-sizing: border-box } body { margin: 0; height: 100vh; font: 14px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; overflow: hidden; user-select: none }
+[hidden] { display: none !important } button, input, select, textarea { font: inherit; color: inherit } p { margin: 0 }
+button { background: var(--button); border: 1px solid var(--line); border-radius: 5px; padding: 5px 12px; cursor: pointer } button:hover { filter: brightness(.96) } button:disabled { opacity: .45; cursor: default }
+button.main { background: var(--blue); color: var(--on-blue); border-color: transparent } button.link { background: none; border: 0; color: var(--blue); padding: 2px }
+input, select, textarea { background: var(--field); border: 1px solid var(--line); border-radius: 5px; padding: 5px 8px; user-select: text } :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px }
+.soft { color: var(--soft) } .small { font-size: 12px } h1, h2, h3 { margin: 0 }
+#connect { margin: auto; text-align: center; display: grid; gap: 18px; justify-items: center; padding: 30px } #connect img { width: 96px } #connect form { display: flex; gap: 8px } #connect input { width: 320px }
+#cards { display: grid; gap: 8px; justify-items: center }
+#library { flex: 1; min-height: 0; display: flex; flex-direction: column } header { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line) } header .gap { flex: 1 }
+#main { flex: 1; min-height: 0; display: flex } #shelf { flex: 1; overflow-y: auto; padding: 22px; scrollbar-width: none } #shelf.over { box-shadow: inset 0 0 0 3px var(--blue) }
+#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 20px }
+.tile { background: none; border: 0; padding: 0; text-align: center; position: relative } .tile:hover { filter: none } .tile img { display: block; width: 100%; aspect-ratio: 1; border-radius: 6px; background: var(--line) } .tile.on img { box-shadow: 0 0 0 3px var(--blue) }
+.tile div { margin-top: 7px; height: 37px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical } .tag { position: absolute; top: 7px; right: 7px; background: var(--blue); color: var(--on-blue); font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 10px }
+#foot { text-align: center; margin-top: 26px; display: grid; gap: 6px }
+#side { width: 380px; border-left: 1px solid var(--line); background: var(--side); padding: 18px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto; scrollbar-width: none } #side > * { flex-shrink: 0 }
+.pics { display: flex; gap: 14px; text-align: center } .pics button { padding: 0; border: 0; display: block; background: var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 5px } .pics img { display: block; width: 100%; height: 100% }
+.form { display: grid; grid-template-columns: 74px 1fr; gap: 8px 10px; align-items: center } .form select, .form input[type=date] { justify-self: start }
+#about { flex: 1 0 90px; resize: none; line-height: 1.35; scrollbar-width: thin } .row { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); padding: 24px; width: 540px; max-width: 92vw } dialog::backdrop { background: #0006 } dialog form { display: grid; gap: 14px } dialog .end { display: flex; justify-content: flex-end; gap: 8px }
+#files { max-height: 190px; overflow-y: auto; background: var(--side); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: auto 1fr auto; gap: 5px 14px } .add { color: light-dark(#107c10, #6ccb5f) } .rep { color: light-dark(#9d5d00, #fce100) } .del { color: light-dark(#c42b1c, #ff99a4) }
+#busy { position: fixed; inset: 0; background: #0004; display: grid; place-items: center; z-index: 5 } #busy div { background: var(--bg); border-radius: 12px; padding: 26px 30px; text-align: center; display: grid; gap: 14px; min-width: 300px } progress { width: 100%; accent-color: var(--blue) } .pre { white-space: pre-wrap; user-select: text }
+</style>
+</head>
+<body>
+<section id="connect" hidden>
+  <img src="icon.png?key=RELIC_KEY" alt="">
+  <div><h1>RELIC</h1><p class="soft">Retro Library Customizer</p></div>
+  <p class="soft">Add your own games to the classic console apps on your Switch.</p>
+  <form id="ftp"><input id="address" aria-label="Address of the Switch" placeholder="Address of the Switch, like 192.168.1.20:5000" spellcheck="false"><button class="main">Connect</button></form>
+  <p class="soft">Open the FTP app on your Switch first. It shows this address.</p>
+  <div id="cards"></div>
+</section>
+<section id="library" hidden>
+  <header><div><b id="name"></b><div id="place" class="soft small"></div></div><span class="gap"></span><select id="consoles" aria-label="Console"></select><span class="gap"></span>
+    <button id="add">Add Games…</button><button id="discard">Discard All</button><button id="leave">Disconnect</button><button id="review" class="main"></button></header>
+  <div id="main"><div id="shelf"><div id="grid"></div><div id="foot" class="soft"></div></div>
+    <div id="side"><p id="none" class="soft" style="margin:auto">Select a game</p><div id="editor" style="display:contents">
+      <div class="pics"><div><button id="cover" title="Click to choose another picture, or drop one here" style="width:118px;height:118px"><img alt="Cover"></button><span class="small soft">Cover</span></div>
+        <div><button id="details" title="Click to choose another picture, or drop one here" style="width:157px;height:118px"><img alt="Details picture"></button><span class="small soft">Details picture</span></div></div>
+      <div class="form"><label for="Title">Title</label><input id="Title"><label for="Publisher">Publisher</label><input id="Publisher"><label for="Copyright">Copyright</label><input id="Copyright"><label for="Released">Released</label><input id="Released" type="date"><label for="Players">Players</label><select id="Players"><option>1<option>2<option>3<option>4</select></div>
+      <div class="row"><label for="about">Description</label><button id="lookup" class="small" title="Looks up the title on Wikipedia. A description you already have stays.">Find Description and Date</button></div>
+      <p id="note" class="small soft"></p><textarea id="about"></textarea><p id="pages" class="small soft"></p>
+      <div class="row"><button id="undo">Undo Changes</button><span></span><button id="remove">Remove from List</button></div></div></div></div>
+</section>
+<div id="busy" hidden><div role="status"><progress></progress><span></span></div></div>
+<dialog id="plan"><form method="dialog"><h2>Send these changes?</h2><div id="notes"></div><label id="gone"><input type="checkbox" id="wipe"> Also delete the files of removed games from the card</label><h3>What happens on the Switch</h3><div id="files"></div>
+  <p class="soft" id="advice"></p><div class="end"><button value="">Cancel</button><button value="send" class="main">Send to Switch</button></div></form></dialog>
+<dialog id="say"><form method="dialog"><h2></h2><p class="pre"></p><div class="end"><button id="folder" type="button">Show Backups</button><button class="main">OK</button></div></form></dialog>
+<input type="file" id="pick" hidden>
+<script>
+const key = "RELIC_KEY", me = Math.random().toString(36).slice(2), $ = id => document.getElementById(id), at = (p, q = "") => `${p}?key=${key}${q}`
+let s = {}, timer, waiting = {}, last = ""
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+
+async function call(path, body, q = "") {
+  let r
+  try { r = await fetch(at(path, q), body === undefined ? {} : { method: "POST", body: body instanceof Blob ? body : JSON.stringify(body) }) }
+  catch { clearTimeout(timer); say("RELIC has stopped", "Close this window and open RELIC again. Changes you hadn't sent are lost."); throw 0 }
+  const v = await r.json().catch(() => ({ Error: "Close this window and open RELIC again." }))
+  if (!r.ok) { say("Something went wrong", v.Error); throw 0 }
+  return v
+}
+const act = async (name, body = {}) => { await flush(); const v = await call("do/" + name, body); await refresh(); return v }
+function say(title, text, done) {
+  const d = $("say"); d.querySelector("h2").textContent = title; d.querySelector("p").textContent = text; $("folder").hidden = !done
+  if (!d.open) d.showModal()
+}
+// Typing is sent after a short pause, and always before anything else happens.
+function edit(field, value) {
+  const code = s.Selected; clearTimeout(waiting[field]?.timer)
+  waiting[field] = { code, value, timer: setTimeout(flush, 300) }
+}
+async function flush() {
+  const w = waiting; waiting = {}
+  for (const [Field, x] of Object.entries(w)) { clearTimeout(x.timer); await call("do/edit", { Code: x.code, Field, Value: String(x.value), Number: +x.value || 0 }) }
+  if (Object.keys(w).length) await refresh()
+}
+async function refresh() {
+  clearTimeout(timer)
+  const n = await call("state", undefined, "&window=" + me), text = JSON.stringify(n); s = n
+  if (text != last) { last = text; draw() }
+  clearTimeout(timer); timer = setTimeout(() => refresh().catch(() => {}), s.Busy || Object.keys(s.Looking || {}).length ? 400 : 2000)
+}
+const pic = (g, kind) => g[kind] ? at("picture", `&console=${s.Console}&code=${encodeURIComponent(g.Code)}&kind=${kind.toLowerCase()}&v=${g[kind]}`) : "data:,"
+const put = (e, v) => { if (e.value != v) e.value = v }
+function draw() {
+  $("connect").hidden = s.Loaded; $("library").hidden = !s.Loaded
+  $("busy").hidden = !s.Busy; $("busy").querySelector("span").textContent = s.Busy
+  const p = $("busy").querySelector("progress"); s.Part >= 0 ? p.value = s.Part : p.removeAttribute("value")
+  if (s.Problem || s.Message) { say(s.Problem ? "Something went wrong" : "Done", s.Problem || s.Message, !s.Problem); call("do/dismiss", {}) }
+  if (!s.Loaded) {
+    document.title = "RELIC"; if (!$("address").value && document.activeElement != $("address")) $("address").value = s.Address
+    const other = el("button", { className: "link", textContent: "Use an SD Card Instead…", onclick: async () => { const f = prompt("Type the SD card's drive or folder, for example E:\\"); if (f) act("connect", { Folder: f }) } })
+    $("cards").replaceChildren(...s.Cards.map(c => el("button", { textContent: `Use the SD card ${c}`, onclick: () => act("connect", { Folder: c }) })), other); return
+  }
+  document.title = `RELIC – ${s.ConsoleName}`; $("name").textContent = s.ConsoleName; $("place").textContent = s.Place
+  $("consoles").replaceChildren(...s.Consoles.map(c => el("option", { value: c.ID, textContent: c.Name, selected: c.ID == s.Console })))
+  $("review").hidden = $("discard").hidden = !s.Changes; $("review").textContent = `Review ${s.Changes} Change${s.Changes == 1 ? "" : "s"}…`; $("leave").hidden = s.AllChanges > 0
+  const focus = document.activeElement?.dataset?.code
+  $("grid").replaceChildren(...s.Games.map(g => { const b = el("button", { className: "tile" + (g.Code == s.Selected ? " on" : ""), title: g.Title, onclick: () => act("select", { Code: g.Code }) }, el("img", { src: pic(g, "Cover"), alt: "", draggable: false }), el("div", { textContent: g.Title })); b.dataset.code = g.Code; if (g.State) b.append(el("span", { className: "tag", textContent: g.State })); return b }))
+  if (focus) [...$("grid").children].find(b => b.dataset.code == focus)?.focus()
+  $("foot").replaceChildren(el("p", { textContent: `Drop ${s.Extensions.map(x => "." + x).join(" or ")} files here to add them. The app's own ${s.BuiltIn} entries aren't shown and stay as they are.` }))
+  if (s.Unlisted) $("foot").append(el("p", { textContent: `On the card but not in the list: ${s.Unlisted.join(", ")}. RELIC leaves this alone.` }))
+  const g = s.Games.find(g => g.Code == s.Selected); $("none").hidden = !!g; $("editor").style.display = g ? "contents" : "none"; if (!g) return
+  $("cover").firstChild.src = pic(g, "Cover"); $("details").firstChild.src = pic(g, "Details")
+  for (const f of ["Title", "Publisher", "Copyright", "Released", "Players"]) if (!waiting[f]) put($(f), g[f])
+  if (!waiting.About) put($("about"), g.About)
+  $("pages").textContent = `RELIC breaks the lines for you. This is ${g.Pages} page${g.Pages == 1 ? "" : "s"} on the Switch.`
+  const busy = s.Looking[g.Code], n = s.LookedUp[g.Code]; $("lookup").disabled = busy; $("lookup").textContent = busy ? "Searching Wikipedia…" : "Find Description and Date"
+  $("note").hidden = !n; if (n) $("note").replaceChildren(n.Text, ...(n.Link ? [" ", el("a", { href: n.Link, target: "_blank", rel: "noreferrer", textContent: "Wikipedia" }), ". " + n.After] : []))
+  $("undo").hidden = g.State != "Changed"
+}
+async function send(files, kind, code = "") { await flush(); for (const f of files) { try { await call("file/" + kind, f, `&code=${encodeURIComponent(code)}&name=${encodeURIComponent(f.name)}`) } catch {} } await refresh() }
+function choose(kind, accept, many) { const p = $("pick"), code = s.Selected; p.value = ""; p.accept = accept; p.multiple = many; p.onchange = () => send([...p.files], kind, code); p.click() }
+function drop(e, kind) {
+  let depth = 0; const mark = on => e.classList.toggle("over", on)
+  e.addEventListener("dragenter", () => { depth++; mark(true) }); e.addEventListener("dragleave", () => { if (!--depth) mark(false) })
+  e.addEventListener("drop", x => { x.preventDefault(); x.stopPropagation(); depth = 0; mark(false); send([...x.dataTransfer.files], kind, kind == "game" ? "" : s.Selected) })
+}
+addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => e.preventDefault())
+drop($("shelf"), "game"); drop($("cover"), "cover"); drop($("details"), "details")
+for (const f of ["Title", "Publisher", "Copyright", "Released", "Players"]) $(f).addEventListener("input", e => edit(f, e.target.value))
+$("about").addEventListener("input", e => edit("About", e.target.value))
+$("ftp").onsubmit = e => { e.preventDefault(); act("connect", { Address: $("address").value }) }
+$("consoles").onchange = e => act("open", { Console: e.target.value }); $("add").onclick = () => choose("game", s.Extensions.map(x => "." + x).join(), true)
+$("cover").onclick = () => choose("cover", "image/*", false); $("details").onclick = () => choose("details", "image/*", false)
+$("lookup").onclick = () => act("lookup", { Code: s.Selected }); $("undo").onclick = () => act("undo", { Code: s.Selected }); $("remove").onclick = () => act("remove", { Code: s.Selected })
+$("discard").onclick = () => { if (confirm("Discard all changes you haven't sent?")) act("discard") }; $("leave").onclick = () => act("disconnect"); $("folder").onclick = () => call("do/backups", {})
+const size = n => n < 1000 ? n + " bytes" : n < 1e6 ? Math.round(n / 1e3) + " KB" : (n / 1e6).toFixed(1) + " MB"
+async function plan() {
+  await flush(); const p = await call("do/plan", { DeleteFiles: $("wipe").checked }), f = []
+  $("notes").replaceChildren(...p.Notes.map(t => el("p", { textContent: "• " + t }))); $("gone").hidden = !p.Removed
+  for (const u of p.Uploads) f.push(el("span", { className: u.Replaces ? "rep" : "add", textContent: u.Replaces ? "Replace" : "Add" }), el("span", { textContent: u.Name }), el("span", { className: "soft", textContent: size(u.Size) }))
+  for (const d of p.Deletes) f.push(el("span", { className: "del", textContent: "Delete" }), el("span", { textContent: d }), el("span"))
+  $("files").replaceChildren(...f); $("advice").textContent = `Close the ${s.ConsoleName} app on your Switch first. RELIC backs up every file it replaces. Files are sent one at a time.`
+}
+$("review").onclick = async () => { $("wipe").checked = false; await plan(); $("plan").returnValue = ""; $("plan").showModal() }; $("wipe").onchange = plan
+$("plan").onclose = () => { if ($("plan").returnValue == "send") act("send") }
+addEventListener("beforeunload", e => { if (s.AllChanges || s.Sending || Object.keys(waiting).length) e.preventDefault() })
+addEventListener("pagehide", () => navigator.sendBeacon(at("bye", "&window=" + me)))
+navigator.locks?.request("open", { mode: "shared" }, () => new Promise(() => {})) // keeps Edge from putting the window to sleep
+refresh()
+</script>
+</body>
+</html>

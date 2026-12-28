@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/icon.png" width="128" alt="RELIC icon: four books, one of them red"></p>
 <h1 align="center">RELIC</h1>
-<p align="center">Retro Library Customizer: a Mac app that adds your own games to the Game Boy, Game Boy Color and Game Boy Advance apps on a modded Nintendo Switch.</p>
+<p align="center">Retro Library Customizer: a Mac and Windows app that adds your own games to the Game Boy, Game Boy Color and Game Boy Advance apps on a modded Nintendo Switch.</p>
 
 ![RELIC with a made-up library](docs/screenshot.png)
 
@@ -14,10 +14,11 @@
 - RELIC is unofficial. It isn't made, approved or supported by Nintendo.
 - **It contains no games, no pictures and no files from Nintendo, and it won't help you find any.** Use games you're allowed to use.
 - It's for a Switch with [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere). Modding a console can get it banned from online services. Use it at your own risk.
-- It has been tried on one Switch, over FTP: changing and adding a GBA game. Game Boy games, removing games and using the SD card directly have only been tested on copies of the files. Reports are welcome.
+- The Mac app has been tried on one Switch, over FTP: changing and adding a GBA game. Game Boy games, removing games and using the SD card directly have only been tested on copies of the files. Reports are welcome.
+- The Windows app is new. It gives the same results as the Mac app in the tests, but it hasn't been tried on a real Windows PC or with a real Switch yet.
 
 ## What you need
-- A Mac with macOS 14 or newer, Intel or Apple.
+- A Mac with macOS 14 or newer, Intel or Apple, or a PC with Windows 10 or 11.
 - A Switch with Atmosphère and the Game Boy or Game Boy Advance app.
 - For FTP: an FTP app on the Switch, such as [ftpd](https://github.com/mtheall/ftpd).
 - The app's own game list on the SD card (see below).
@@ -34,22 +35,31 @@ atmosphere/contents/<app>/romfs/bootapp/resources/strings/<language>/strings.lng
 `<app>` is `010012F017576000` for Game Boy Advance and `0100C62011050000` for Game Boy. `<language>` is the one your Switch uses, such as `en`.
 
 ## Install
+**Mac**
 1. Download `RELIC.zip` from the [releases page](https://github.com/yasingunaydiin/relic/releases), unzip it and move RELIC to your Applications folder.
 2. Open it. macOS will warn you, because the app isn't signed with a paid Apple developer account. Go to **System Settings > Privacy & Security** and choose **Open Anyway**.
 
-Or build it yourself with Xcode's command line tools: `./build.sh`
+**Windows**
+1. Download `RELIC-Windows.zip` from the [releases page](https://github.com/yasingunaydiin/relic/releases) and unzip it. There's nothing to install.
+2. Open `RELIC.exe`. Windows may warn you, because the app isn't signed with a paid certificate. Choose **More info > Run anyway**.
+3. If Windows asks whether RELIC may use your network, allow it: that's how it reaches the Switch.
+
+The window is shown by Microsoft Edge, which comes with Windows. RELIC itself runs only on your PC.
+
+Or build it yourself: `./build.sh` for the Mac app (needs Xcode's command line tools), `windows/build.sh` for the Windows app (needs Go and mingw-w64).
 
 ## Use
 1. Close the Game Boy app on the Switch and open the FTP app. Type the address it shows into RELIC, or choose **Use an SD Card Instead**.
 2. Drag in a game. Click the cover to choose a picture.
 3. Click **Review**, read what will happen, and click **Send to Switch**.
 
-Backups are in `~/Library/Application Support/RELIC/Backups`. They hold the replaced lists and texts, not your save games: back those up with a save manager such as [JKSV](https://github.com/J-D-K/JKSV).
+Backups are in `~/Library/Application Support/RELIC/Backups` on a Mac and in `%APPDATA%\RELIC\Backups` on Windows. They hold the replaced lists and texts, not your save games: back those up with a save manager such as [JKSV](https://github.com/J-D-K/JKSV).
 
 RELIC sends a game's title and console to Wikipedia to look it up. It sends nothing else to the internet.
 
 ## For developers
-- `./test.sh` runs all tests on made-up cards, including over FTP on your own Mac. `./test.sh live` also asks Wikipedia about real games.
+- The Mac app is written in Swift (`src`), the Windows app in Go (`windows`). Both follow the same rules and write the same files.
+- `./test.sh` runs all tests on made-up cards, including over FTP on your own Mac. `./test.sh live` also asks Wikipedia about real games. For the Windows app: `go test` in `windows`, with `LIVE=1` for Wikipedia.
 - [docs/FORMAT.md](docs/FORMAT.md) describes the files the apps use.
 
 ## Thanks
