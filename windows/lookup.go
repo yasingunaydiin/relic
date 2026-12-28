@@ -47,7 +47,7 @@ func lookup(title string, platforms []string, region string) (*Found, error) {
 		"prop": {"extracts|revisions|redirects"}, "exintro": {"1"}, "explaintext": {"1"}, "exlimit": {"5"}, "rvprop": {"content"}, "rvslots": {"main"}, "rvsection": {"0"}, "rdprop": {"title"}, "rdlimit": {"500"}}
 	for _, again := range []bool{true, false} {
 		r, _ := http.NewRequest("GET", "https://en.wikipedia.org/w/api.php?"+q.Encode(), nil)
-		r.Header.Set("User-Agent", "RELIC/1.0 (https://github.com/yasingunaydiin/relic)")
+		r.Header.Set("User-Agent", "RELIC/1.1 (https://github.com/yasingunaydiin/relic)")
 		x, err := web.Do(r)
 		if err != nil {
 			return nil, errors.New("Couldn't reach Wikipedia. Check your internet connection.")

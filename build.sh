@@ -11,7 +11,7 @@ cat > "$A/Info.plist" <<P
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>${ID:-local.relic}</string><key>CFBundleName</key><string>RELIC</string><key>CFBundleExecutable</key><string>RELIC</string>
-<key>CFBundleIconFile</key><string>RELIC</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>1.0</string><key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>CFBundleIconFile</key><string>RELIC</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>1.1</string><key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/><key>NSLocalNetworkUsageDescription</key><string>RELIC connects to the FTP app on your Switch.</string>
 </dict></plist>
 P

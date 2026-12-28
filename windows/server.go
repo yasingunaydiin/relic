@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"crypto/subtle"
 	_ "embed"
@@ -167,31 +168,55 @@ func (m *Model) change(id, code string, edit func(*Game)) bool {
 	return true
 }
 
-// One game at a time, because Wikipedia limits requests. Never replaces something typed by hand.
+// One game at a time, because Wikipedia limits requests. Never replaces something typed or chosen by hand.
 func (m *Model) lookUp(g *Game) {
 	if m.looking[g.Code] {
 		return
 	}
 	c, name := m.console, or(g.file, g.Title)
+	blank := g.cover != nil && (bytes.Equal(g.cover, emptyCover(g.Title)) || bytes.Equal(g.cover, emptyCover(cleanTitle(name)))) // still RELIC's own coloured cover
 	m.looking[g.Code] = true
 	delete(m.lookedUp, g.Code)
 	go func() {
 		m.queue.Lock()
 		defer func() { time.Sleep(time.Second); m.queue.Unlock() }()
 		on, region := c.platforms(g.Code), c.region(name, g.rom)
-		f, err := lookup(name, on, region)
-		if err == nil && f == nil {
+		retitled := func() string { // the title, if it was changed by hand
 			m.mu.Lock()
-			title := name
+			defer m.mu.Unlock()
 			if l := m.libs[c.ID]; l != nil {
-				if now := find(l.games, g.Code); now != nil {
-					title = now.Title
+				if now := find(l.games, g.Code); now != nil && now.Title != name && now.Title != cleanTitle(name) {
+					return now.Title
 				}
 			}
-			m.mu.Unlock()
-			if title != name && title != cleanTitle(name) {
-				f, err = lookup(title, on, region)
+			return ""
+		}
+		cover := ""
+		if blank {
+			d, err := findCover(name, on, region)
+			if t := retitled(); err == nil && d == nil && t != "" {
+				d, err = findCover(t, on, region)
 			}
+			if err == nil && d != nil {
+				d, err = coverFrom(d)
+			}
+			if err != nil {
+				cover = "Couldn't look for a cover. Try again later."
+			} else if d == nil {
+				cover = "No cover found: click the picture to choose one."
+			} else {
+				m.mu.Lock()
+				m.change(c.ID, g.Code, func(x *Game) {
+					if bytes.Equal(x.cover, g.cover) {
+						x.cover, cover = d, "Cover from libretro."
+					}
+				})
+				m.mu.Unlock()
+			}
+		}
+		f, err := lookup(name, on, region)
+		if t := retitled(); err == nil && f == nil && t != "" {
+			f, err = lookup(t, on, region)
 		}
 		m.mu.Lock()
 		defer m.mu.Unlock()
@@ -220,6 +245,11 @@ func (m *Model) lookUp(g *Game) {
 			if f.released == "" {
 				n.After = "Check the release date yourself."
 			}
+		}
+		if n.Link != "" {
+			n.After = strings.TrimSpace(n.After + " " + cover)
+		} else {
+			n.Text = strings.TrimSpace(n.Text + " " + cover)
 		}
 		delete(m.looking, g.Code)
 		m.lookedUp[g.Code] = n

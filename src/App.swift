@@ -98,15 +98,26 @@ final class Delegate: NSObject, NSApplicationDelegate {
         }
         if !bad.isEmpty { problem = bad.joined(separator: "\n\n") }
     }
-    // One game at a time, because Wikipedia limits requests. Never replaces something typed by hand.
+    // One game at a time, because Wikipedia limits requests. Never replaces something typed or chosen by hand.
     func lookUp(_ g: Game) {
         guard !looking.contains(g.code) else { return }
         let c = console, before = lastLookup, name = g.rom?.deletingPathExtension().lastPathComponent ?? g.title
         let region = c.region(name, g.rom.flatMap { try? Data(contentsOf: $0, options: .mappedIfSafe) })
+        let blank = g.cover != nil && [g.title, Words.title(name)].contains { Pictures.emptyCover($0) == g.cover } // still RELIC's own coloured cover
         looking.insert(g.code); lookedUp[g.code] = nil
         lastLookup = Task {
             await before?.value
-            var note = ""
+            var note = "", cover = ""
+            if blank {
+                do {
+                    var d = try await Covers.shared.find(name, platforms: c.platforms(g.code), region: region)
+                    if let now = libraries[c.id]?.games.first(where: { $0.code == g.code }), d == nil, now.title != Words.title(name), now.title != name { d = try await Covers.shared.find(now.title, platforms: c.platforms(g.code), region: region) }
+                    if let d {
+                        let made = try Pictures.cover(from: d)
+                        if let i = libraries[c.id]?.games.firstIndex(where: { $0.code == g.code }), libraries[c.id]!.games[i].cover == g.cover { libraries[c.id]!.games[i].cover = made; cover = " Cover from libretro." }
+                    } else { cover = " No cover found: click the picture to choose one." }
+                } catch { cover = " Couldn't look for a cover. Try again later." }
+            }
             do {
                 var f = try await Lookup.find(name, platforms: c.platforms(g.code), region: region)
                 if let now = libraries[c.id]?.games.first(where: { $0.code == g.code }), f == nil, now.title != Words.title(name), now.title != name { f = try await Lookup.find(now.title, platforms: c.platforms(g.code), region: region) }
@@ -118,7 +129,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
                     note = (what.isEmpty ? "Nothing changed. Found on" : what + " from") + " [Wikipedia](\(f.link.absoluteString))." + (f.released == nil ? " Check the release date yourself." : "")
                 } else { note = "Not found on Wikipedia. Fan-made games usually aren't, so fill in the description and date yourself." }
             } catch { note = (error as? Problem)?.localizedDescription ?? "Couldn't reach Wikipedia. Check your internet connection." }
-            looking.remove(g.code); lookedUp[g.code] = note
+            looking.remove(g.code); lookedUp[g.code] = note + cover
             try? await Task.sleep(for: .seconds(1))
         }
     }
@@ -262,8 +273,8 @@ struct Editor: View {
                     GridRow { Text("Players"); Picker("", selection: g.players) { ForEach(1...4, id: \.self) { Text("\($0)") } }.labelsHidden().frame(width: 70) }
                 }.textFieldStyle(.roundedBorder)
                 HStack { Text("Description"); Spacer()
-                    if m.looking.contains(code) { ProgressView().controlSize(.small); Text("Searching Wikipedia…").font(.caption).foregroundStyle(.secondary) }
-                    else { Button("Find Description and Date") { m.lookUp(g.wrappedValue) }.controlSize(.small).help("Looks up the title on Wikipedia. A description you already have stays.") }
+                    if m.looking.contains(code) { ProgressView().controlSize(.small); Text("Searching…").font(.caption).foregroundStyle(.secondary) }
+                    else { Button("Find Cover and Description") { m.lookUp(g.wrappedValue) }.controlSize(.small).help("Looks up the title online, also for the release date. A cover or description you already have stays.") }
                 }
                 if let s = m.lookedUp[code] { Text(.init(s)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
                 TextEditor(text: g.about).font(.body).frame(minHeight: 50, maxHeight: .infinity).scrollIndicators(.never).scrollContentBackground(.hidden).padding(6).background(.background, in: RoundedRectangle(cornerRadius: 6)).overlay(RoundedRectangle(cornerRadius: 6).stroke(.separator))

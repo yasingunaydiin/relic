@@ -10,7 +10,7 @@ enum Lookup {
         u.queryItems = ["action": "query", "format": "json", "formatversion": "2", "generator": "search", "gsrsearch": Words.title(title) + " " + platforms[0], "gsrlimit": "5",
             "prop": "extracts|revisions|redirects", "exintro": "1", "explaintext": "1", "exlimit": "5", "rvprop": "content", "rvslots": "main", "rvsection": "0", "rdprop": "title", "rdlimit": "500"].map { URLQueryItem(name: $0.key, value: $0.value) }
         u.percentEncodedQuery = u.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
-        var r = URLRequest(url: u.url!, timeoutInterval: 20); r.setValue("RELIC/1.0 (https://github.com/yasingunaydiin/relic)", forHTTPHeaderField: "User-Agent")
+        var r = URLRequest(url: u.url!, timeoutInterval: 20); r.setValue("RELIC/1.1 (https://github.com/yasingunaydiin/relic)", forHTTPHeaderField: "User-Agent")
         for again in [true, false] {
             let (d, a) = try await URLSession.shared.data(for: r), status = (a as? HTTPURLResponse)?.statusCode ?? 0
             if status == 429 { throw Problem("Wikipedia is getting too many requests. Try again in a few minutes.") }
@@ -48,7 +48,7 @@ enum Lookup {
     // "Legend of Zelda, The - The Minish Cap (USA)" and "The Legend of Zelda: The Minish Cap" are the same
     static func key(_ s: String) -> String { parts(s).joined() }
     private static func words(_ s: String) -> Set<String> { Set(parts(s)) }
-    private static func parts(_ s: String) -> [String] {
+    static func parts(_ s: String) -> [String] {
         let t = s.replacingOccurrences(of: "\\s*[\\(\\[][^\\)\\]]*[\\)\\]]", with: "", options: .regularExpression).replacingOccurrences(of: "&", with: " and ")
             .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US"))
         return t.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !["", "the", "version"].contains($0) }

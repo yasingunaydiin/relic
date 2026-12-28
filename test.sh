@@ -1,9 +1,9 @@
 #!/bin/zsh
-# Runs all tests on made-up cards, straight and over FTP on this Mac. Add "live" to also look up real games on Wikipedia.
+# Runs all tests on made-up cards, straight and over FTP on this Mac. Add "live" to also look up real games and covers online.
 set -e; cd "${0:h}"; T=$(mktemp -d); trap 'kill $F 2>/dev/null; rm -rf "$T"' EXIT
 L=(src/{Console,JSON,Library,Transport}.swift)
 swiftc -O -swift-version 5 tests/main.swift tests/sample.swift $L -o "$T/tests" & A=$!
-swiftc -swift-version 5 tests/lookup/main.swift src/Lookup.swift $L -o "$T/lookup" & B=$!; wait $A; wait $B
+swiftc -swift-version 5 tests/lookup/main.swift src/{Lookup,Covers}.swift $L -o "$T/lookup" & B=$!; wait $A; wait $B
 for i in 1 2 3 4; do "$T/tests" sample "$T/card$i"; done
 python3 tests/ftpserver.py "$T/card3" 5203 2>/dev/null & F=($!); python3 tests/ftpserver.py "$T/card4" 5204 2>/dev/null & F+=($!); sleep 1
 P=(); run() { local n=$1; shift; "$@" > "$T/$n.txt" 2>&1 & P+=($!) }

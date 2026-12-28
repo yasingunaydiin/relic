@@ -4,15 +4,15 @@
 
 ![RELIC with a made-up library](docs/screenshot.png)
 
-- Drag in a `.gb`, `.gbc` or `.gba` file, choose a cover, and send it to the Switch over FTP or straight to its SD card.
-- Finds the description and release date on Wikipedia.
+- Drag in a `.gb`, `.gbc` or `.gba` file, and send it to the Switch over FTP or straight to its SD card.
+- Finds the cover, description and release date online. You can change all of them.
 - Edit or remove games you added before, also ones added with other tools.
 - Shows every file it will add, replace or delete before anything happens.
 - Backs up every file it replaces, checks what arrived, and sends the game list last, so an interrupted transfer doesn't break the list.
 
 ## Read this first
 - RELIC is unofficial. It isn't made, approved or supported by Nintendo.
-- **It contains no games, no pictures and no files from Nintendo, and it won't help you find any.** Use games you're allowed to use.
+- **It contains no games, no pictures and no files from Nintendo, and it won't help you find games.** Use games you're allowed to use.
 - It's for a Switch with [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere). Modding a console can get it banned from online services. Use it at your own risk.
 - The Mac app has been tried on one Switch, over FTP: changing and adding a GBA game. Game Boy games, removing games and using the SD card directly have only been tested on copies of the files. Reports are welcome.
 - The Windows app is new. It gives the same results as the Mac app in the tests, but it hasn't been tried on a real Windows PC or with a real Switch yet.
@@ -50,20 +50,21 @@ Or build it yourself: `./build.sh` for the Mac app (needs Xcode's command line t
 
 ## Use
 1. Close the Game Boy app on the Switch and open the FTP app. Type the address it shows into RELIC, or choose **Use an SD Card Instead**.
-2. Drag in a game. Click the cover to choose a picture.
+2. Drag in a game and check what RELIC found. Click the cover to choose another picture.
 3. Click **Review**, read what will happen, and click **Send to Switch**.
 
 Backups are in `~/Library/Application Support/RELIC/Backups` on a Mac and in `%APPDATA%\RELIC\Backups` on Windows. They hold the replaced lists and texts, not your save games: back those up with a save manager such as [JKSV](https://github.com/J-D-K/JKSV).
 
-RELIC sends a game's title and console to Wikipedia to look it up. It sends nothing else to the internet.
+RELIC sends a game's title and console to Wikipedia to look it up. For the cover it gets a list of pictures from libretro, and the matching picture from libretro's page on GitHub. It sends nothing else to the internet.
 
 ## For developers
 - The Mac app is written in Swift (`src`), the Windows app in Go (`windows`). Both follow the same rules and write the same files.
-- `./test.sh` runs all tests on made-up cards, including over FTP on your own Mac. `./test.sh live` also asks Wikipedia about real games. For the Windows app: `go test` in `windows`, with `LIVE=1` for Wikipedia.
+- `./test.sh` runs all tests on made-up cards, including over FTP on your own Mac. `./test.sh live` also looks up real games online. For the Windows app: `go test` in `windows`, with `LIVE=1` for the online part.
 - [docs/FORMAT.md](docs/FORMAT.md) describes the files the apps use.
 
 ## Thanks
 - [CaVE Database Manager](http://darkakuma.z-net.us/p/cave-database-manager-v15.html), the Windows program that showed this was possible. RELIC shares no code with it.
+- Covers come from [libretro's thumbnail collection](https://github.com/libretro-thumbnails). They belong to their owners and aren't part of RELIC.
 - Descriptions come from [Wikipedia](https://en.wikipedia.org), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 Nintendo Switch, Game Boy, Game Boy Color and Game Boy Advance are trademarks of Nintendo. [MIT licence](LICENSE).

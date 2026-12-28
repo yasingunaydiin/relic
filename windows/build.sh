@@ -9,8 +9,8 @@ P
 cat > relic.rc <<'R'
 1 ICON "relic.ico"
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
 BEGIN
  BLOCK "StringFileInfo"
  BEGIN
@@ -18,8 +18,8 @@ BEGIN
   BEGIN
    VALUE "FileDescription", "RELIC"
    VALUE "ProductName", "RELIC"
-   VALUE "FileVersion", "1.0"
-   VALUE "ProductVersion", "1.0"
+   VALUE "FileVersion", "1.1"
+   VALUE "ProductVersion", "1.1"
    VALUE "LegalCopyright", "RELIC contributors, MIT licence"
   END
  END

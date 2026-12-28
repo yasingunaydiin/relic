@@ -46,7 +46,7 @@ dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--b
       <div class="pics"><div><button id="cover" title="Click to choose another picture, or drop one here" style="width:118px;height:118px"><img alt="Cover"></button><span class="small soft">Cover</span></div>
         <div><button id="details" title="Click to choose another picture, or drop one here" style="width:157px;height:118px"><img alt="Details picture"></button><span class="small soft">Details picture</span></div></div>
       <div class="form"><label for="Title">Title</label><input id="Title"><label for="Publisher">Publisher</label><input id="Publisher"><label for="Copyright">Copyright</label><input id="Copyright"><label for="Released">Released</label><input id="Released" type="date"><label for="Players">Players</label><select id="Players"><option>1<option>2<option>3<option>4</select></div>
-      <div class="row"><label for="about">Description</label><button id="lookup" class="small" title="Looks up the title on Wikipedia. A description you already have stays.">Find Description and Date</button></div>
+      <div class="row"><label for="about">Description</label><button id="lookup" class="small" title="Looks up the title online, also for the release date. A cover or description you already have stays.">Find Cover and Description</button></div>
       <p id="note" class="small soft"></p><textarea id="about"></textarea><p id="pages" class="small soft"></p>
       <div class="row"><button id="undo">Undo Changes</button><span></span><button id="remove">Remove from List</button></div></div></div></div>
 </section>
@@ -114,7 +114,7 @@ function draw() {
   for (const f of ["Title", "Publisher", "Copyright", "Released", "Players"]) if (!waiting[f]) put($(f), g[f])
   if (!waiting.About) put($("about"), g.About)
   $("pages").textContent = `RELIC breaks the lines for you. This is ${g.Pages} page${g.Pages == 1 ? "" : "s"} on the Switch.`
-  const busy = s.Looking[g.Code], n = s.LookedUp[g.Code]; $("lookup").disabled = busy; $("lookup").textContent = busy ? "Searching Wikipedia…" : "Find Description and Date"
+  const busy = s.Looking[g.Code], n = s.LookedUp[g.Code]; $("lookup").disabled = busy; $("lookup").textContent = busy ? "Searching…" : "Find Cover and Description"
   $("note").hidden = !n; if (n) $("note").replaceChildren(n.Text, ...(n.Link ? [" ", el("a", { href: n.Link, target: "_blank", rel: "noreferrer", textContent: "Wikipedia" }), ". " + n.After] : []))
   $("undo").hidden = g.State != "Changed"
 }
